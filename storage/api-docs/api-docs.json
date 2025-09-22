@@ -1,0 +1,874 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "API Организаций",
+        "description": "API для управления организациями, зданиями, видами деятельности и поиска организаций по различным критериям",
+        "contact": {
+            "name": "Служба поддержки",
+            "email": "admin@example.com"
+        },
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://localhost",
+            "description": "Сервер API"
+        }
+    ],
+    "paths": {
+        "/api/buildings": {
+            "get": {
+                "tags": [
+                    "Buildings"
+                ],
+                "summary": "Получить список всех зданий",
+                "description": "Возвращает список всех зданий в базе данных",
+                "operationId": "buildingIndex",
+                "responses": {
+                    "200": {
+                        "description": "Список зданий",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Buildings retrieved successfully"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Building"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Не авторизован - отсутствует или недействительный API ключ",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Не удалось пройти аутентификацию"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Ошибка сервера",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Server Error"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/organizations": {
+            "get": {
+                "tags": [
+                    "Organizations"
+                ],
+                "summary": "Получить список всех организаций",
+                "description": "Возвращает список всех организаций с пагинацией",
+                "operationId": "organizationIndex",
+                "parameters": [
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Количество элементов на странице",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Список организаций",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Organizations retrieved successfully"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Organization"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Ошибка сервера",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Server Error"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/organizations/{id}": {
+            "get": {
+                "tags": [
+                    "Organizations"
+                ],
+                "summary": "Получить организацию по ID",
+                "description": "Возвращает информацию об организации по её идентификатору",
+                "operationId": "organizationShow",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID организации",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Данные организации",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Organization retrieved"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/Organization"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Организация не найдена",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Organization not found"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/organizations/search/name": {
+            "get": {
+                "tags": [
+                    "Search"
+                ],
+                "summary": "Поиск организаций по названию",
+                "description": "Возвращает список организаций, название которых содержит искомую строку",
+                "operationId": "organizationSearchByName",
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "query",
+                        "description": "Строка для поиска в названии",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Список найденных организаций",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Search by name results"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Organization"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Ошибка валидации",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Validation Error"
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "name": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "example": "The name query parameter is required."
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/organizations/search/building/{buildingId}": {
+            "get": {
+                "tags": [
+                    "Search"
+                ],
+                "summary": "Поиск организаций по зданию",
+                "description": "Возвращает список всех организаций, находящихся в указанном здании",
+                "operationId": "organizationSearchByBuilding",
+                "parameters": [
+                    {
+                        "name": "buildingId",
+                        "in": "path",
+                        "description": "ID здания",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Список организаций в здании",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Organizations by building"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Organization"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Здание не найдено",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Building not found"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/organizations/search/activity/{activityId}": {
+            "get": {
+                "tags": [
+                    "Search"
+                ],
+                "summary": "Поиск организаций по виду деятельности",
+                "description": "Возвращает список организаций, относящихся к указанному виду деятельности (включая дочерние)",
+                "operationId": "organizationSearchByActivity",
+                "parameters": [
+                    {
+                        "name": "activityId",
+                        "in": "path",
+                        "description": "ID вида деятельности",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Список организаций",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Organizations by activity"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Organization"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Вид деятельности не найден"
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/organizations/search/radius": {
+            "get": {
+                "tags": [
+                    "Search"
+                ],
+                "summary": "Поиск организаций в радиусе",
+                "description": "Возвращает список организаций в заданном радиусе от точки",
+                "operationId": "organizationSearchByLocation",
+                "parameters": [
+                    {
+                        "name": "latitude",
+                        "in": "query",
+                        "description": "Широта центра поиска",
+                        "required": true,
+                        "schema": {
+                            "type": "number",
+                            "format": "float"
+                        }
+                    },
+                    {
+                        "name": "longitude",
+                        "in": "query",
+                        "description": "Долгота центра поиска",
+                        "required": true,
+                        "schema": {
+                            "type": "number",
+                            "format": "float"
+                        }
+                    },
+                    {
+                        "name": "radius",
+                        "in": "query",
+                        "description": "Радиус поиска в километрах",
+                        "required": false,
+                        "schema": {
+                            "type": "number",
+                            "format": "float",
+                            "default": 5
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Список организаций в радиусе",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Organizations by location"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Organization"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Ошибка валидации"
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/organizations/search/rectangle": {
+            "get": {
+                "tags": [
+                    "Search"
+                ],
+                "summary": "Поиск организаций в прямоугольной области",
+                "description": "Возвращает список организаций в заданной прямоугольной области",
+                "operationId": "organizationSearchByRectangle",
+                "parameters": [
+                    {
+                        "name": "latMin",
+                        "in": "query",
+                        "description": "Минимальная широта",
+                        "required": true,
+                        "schema": {
+                            "type": "number",
+                            "format": "float"
+                        }
+                    },
+                    {
+                        "name": "latMax",
+                        "in": "query",
+                        "description": "Максимальная широта",
+                        "required": true,
+                        "schema": {
+                            "type": "number",
+                            "format": "float"
+                        }
+                    },
+                    {
+                        "name": "lngMin",
+                        "in": "query",
+                        "description": "Минимальная долгота",
+                        "required": true,
+                        "schema": {
+                            "type": "number",
+                            "format": "float"
+                        }
+                    },
+                    {
+                        "name": "lngMax",
+                        "in": "query",
+                        "description": "Максимальная долгота",
+                        "required": true,
+                        "schema": {
+                            "type": "number",
+                            "format": "float"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Список организаций в области",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Organizations by rectangle"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Organization"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Ошибка валидации"
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "Activity": {
+                "title": "Вид деятельности",
+                "description": "Модель вида деятельности",
+                "properties": {
+                    "id": {
+                        "title": "ID",
+                        "description": "ID вида деятельности",
+                        "type": "integer",
+                        "format": "int64",
+                        "example": 1
+                    },
+                    "name": {
+                        "title": "Название",
+                        "description": "Название вида деятельности",
+                        "type": "string",
+                        "example": "Розничная торговля"
+                    },
+                    "parent_id": {
+                        "title": "ID родителя",
+                        "description": "ID родительского вида деятельности",
+                        "type": "integer",
+                        "format": "int64",
+                        "example": null,
+                        "nullable": true
+                    },
+                    "level": {
+                        "title": "Уровень",
+                        "description": "Уровень в иерархии (1-3)",
+                        "type": "integer",
+                        "format": "int32",
+                        "example": 1
+                    },
+                    "created_at": {
+                        "title": "Дата создания",
+                        "description": "Дата создания записи",
+                        "type": "string",
+                        "format": "datetime",
+                        "example": "2025-09-22T12:00:00.000000Z"
+                    },
+                    "updated_at": {
+                        "title": "Дата обновления",
+                        "description": "Дата последнего обновления записи",
+                        "type": "string",
+                        "format": "datetime",
+                        "example": "2025-09-22T12:00:00.000000Z"
+                    }
+                },
+                "type": "object",
+                "xml": {
+                    "name": "Activity"
+                }
+            },
+            "Building": {
+                "title": "Здание",
+                "description": "Модель здания",
+                "properties": {
+                    "id": {
+                        "title": "ID",
+                        "description": "ID здания",
+                        "type": "integer",
+                        "format": "int64",
+                        "example": 1
+                    },
+                    "address": {
+                        "title": "Адрес",
+                        "description": "Адрес здания",
+                        "type": "string",
+                        "example": "ул. Ленина, 123"
+                    },
+                    "latitude": {
+                        "title": "Широта",
+                        "description": "Географическая широта",
+                        "type": "number",
+                        "format": "float",
+                        "example": 55.7539
+                    },
+                    "longitude": {
+                        "title": "Долгота",
+                        "description": "Географическая долгота",
+                        "type": "number",
+                        "format": "float",
+                        "example": 37.6208
+                    },
+                    "created_at": {
+                        "title": "Дата создания",
+                        "description": "Дата создания записи",
+                        "type": "string",
+                        "format": "datetime",
+                        "example": "2025-09-22T12:00:00.000000Z"
+                    },
+                    "updated_at": {
+                        "title": "Дата обновления",
+                        "description": "Дата последнего обновления записи",
+                        "type": "string",
+                        "format": "datetime",
+                        "example": "2025-09-22T12:00:00.000000Z"
+                    }
+                },
+                "type": "object",
+                "xml": {
+                    "name": "Building"
+                }
+            },
+            "Organization": {
+                "title": "Организация",
+                "description": "Модель организации",
+                "properties": {
+                    "id": {
+                        "title": "ID",
+                        "description": "ID организации",
+                        "type": "integer",
+                        "format": "int64",
+                        "example": 1
+                    },
+                    "name": {
+                        "title": "Название",
+                        "description": "Название организации",
+                        "type": "string",
+                        "example": "ООО Ромашка"
+                    },
+                    "building_id": {
+                        "title": "ID здания",
+                        "description": "ID здания, в котором находится организация",
+                        "type": "integer",
+                        "format": "int64",
+                        "example": 1
+                    },
+                    "building": {
+                        "$ref": "#/components/schemas/Building"
+                    },
+                    "phones": {
+                        "title": "Телефоны",
+                        "description": "Список телефонов организации",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Phone"
+                        }
+                    },
+                    "activities": {
+                        "title": "Виды деятельности",
+                        "description": "Список видов деятельности организации",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Activity"
+                        }
+                    },
+                    "created_at": {
+                        "title": "Дата создания",
+                        "description": "Дата создания записи",
+                        "type": "string",
+                        "format": "datetime",
+                        "example": "2025-09-22T12:00:00.000000Z"
+                    },
+                    "updated_at": {
+                        "title": "Дата обновления",
+                        "description": "Дата последнего обновления записи",
+                        "type": "string",
+                        "format": "datetime",
+                        "example": "2025-09-22T12:00:00.000000Z"
+                    }
+                },
+                "type": "object",
+                "xml": {
+                    "name": "Organization"
+                }
+            },
+            "Phone": {
+                "title": "Телефон",
+                "description": "Модель телефона организации",
+                "properties": {
+                    "id": {
+                        "title": "ID",
+                        "description": "ID телефона",
+                        "type": "integer",
+                        "format": "int64",
+                        "example": 1
+                    },
+                    "number": {
+                        "title": "Номер",
+                        "description": "Номер телефона",
+                        "type": "string",
+                        "example": "+7 (999) 123-45-67"
+                    },
+                    "organization_id": {
+                        "title": "ID организации",
+                        "description": "ID организации, которой принадлежит телефон",
+                        "type": "integer",
+                        "format": "int64",
+                        "example": 1
+                    },
+                    "created_at": {
+                        "title": "Дата создания",
+                        "description": "Дата создания записи",
+                        "type": "string",
+                        "format": "datetime",
+                        "example": "2025-09-22T12:00:00.000000Z"
+                    },
+                    "updated_at": {
+                        "title": "Дата обновления",
+                        "description": "Дата последнего обновления записи",
+                        "type": "string",
+                        "format": "datetime",
+                        "example": "2025-09-22T12:00:00.000000Z"
+                    }
+                },
+                "type": "object",
+                "xml": {
+                    "name": "Phone"
+                }
+            }
+        },
+        "securitySchemes": {
+            "ApiKeyAuth": {
+                "type": "apiKey",
+                "description": "Введите API ключ для авторизации",
+                "name": "X-API-KEY",
+                "in": "header"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Buildings",
+            "description": "Операции со зданиями"
+        },
+        {
+            "name": "Organizations",
+            "description": "Операции с организациями"
+        },
+        {
+            "name": "Search",
+            "description": "Поиск организаций по различным критериям"
+        }
+    ],
+    "security": [
+        {
+            "ApiKeyAuth": []
+        }
+    ]
+}
